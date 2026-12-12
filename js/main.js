@@ -22,8 +22,9 @@ function esc(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function inlineMd(s) {
-  return esc(s)
+function inlineMd(s, { allowImages = true } = {}) {
+  const source = allowImages ? s : s.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
+  return esc(source)
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy" onerror="this.remove()">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
@@ -31,11 +32,11 @@ function inlineMd(s) {
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
-function mdToHtml(md) {
+function mdToHtml(md, { allowImages = true } = {}) {
   const lines = md.split(/\r?\n/);
   let html = "", inList = false, para = [];
   const flushPara = () => {
-    if (para.length) { html += `<p>${inlineMd(para.join(" "))}</p>`; para = []; }
+    if (para.length) { html += `<p>${inlineMd(para.join(" "), { allowImages })}</p>`; para = []; }
   };
   const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
   for (const line of lines) {
@@ -45,13 +46,13 @@ function mdToHtml(md) {
     if (h) {
       flushPara(); closeList();
       const lvl = Math.min(h[1].length + 1, 5); // demote: # -> h2
-      html += `<h${lvl}>${inlineMd(h[2])}</h${lvl}>`;
+      html += `<h${lvl}>${inlineMd(h[2], { allowImages })}</h${lvl}>`;
       continue;
     }
     if (/^[-*]\s+/.test(t)) {
       flushPara();
       if (!inList) { html += "<ul>"; inList = true; }
-      html += `<li>${inlineMd(t.replace(/^[-*]\s+/, ""))}</li>`;
+      html += `<li>${inlineMd(t.replace(/^[-*]\s+/, ""), { allowImages })}</li>`;
       continue;
     }
     closeList();
@@ -145,30 +146,16 @@ async function renderProjects(paths) {
   document.getElementById("project-cards").innerHTML = notes.map(({ meta, body }) => {
     const tags = (meta.tags || "").split(",").map(t => t.trim()).filter(Boolean)
       .map(t => `<span class="tag">${esc(t)}</span>`).join("");
-    const img = meta.image
-      ? `<img src="${esc(meta.image)}" alt="${esc(meta.title || "Project image")}" onerror="this.remove()">`
-      : "";
     return `
       <article class="card">
-        <div class="card-img">${img}<div class="img-fallback"></div></div>
         <div class="card-body">
           <h3>${esc(meta.title || "Untitled project")}</h3>
           <div class="card-period">${esc(meta.period || "")}</div>
           <div class="card-tags">${tags}</div>
-          <div class="card-text">${mdToHtml(body)}</div>
+          <div class="card-text">${mdToHtml(body, { allowImages: false })}</div>
         </div>
       </article>`;
   }).join("");
-
-  // Lightbox for project images (cover image + any images inside the note body)
-  const lb = document.getElementById("lightbox");
-  document.querySelectorAll(".card img").forEach(img => {
-    img.addEventListener("click", () => {
-      lb.querySelector("img").src = img.src;
-      lb.hidden = false;
-    });
-  });
-  lb.addEventListener("click", () => { lb.hidden = true; });
 }
 
 async function renderSection(path, elId) {

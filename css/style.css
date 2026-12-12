@@ -222,7 +222,6 @@ img { max-width: 100%; }
 .tl-logos { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; }
 .tl-logo { height: 46px; width: auto; background: #fff; border: 1px solid var(--line); padding: 5px 10px; border-radius: 8px; display: block; }
 .prose img { max-height: 80px; width: auto; background: #fff; border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; display: block; margin-bottom: 0.8rem; }
-.card-text img { width: 100%; border-radius: 8px; margin-top: 0.5rem; cursor: zoom-in; }
 
 /* Project cards — lighter glass tiles inside the section panel */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1.4rem; }
@@ -234,12 +233,6 @@ img { max-width: 100%; }
   transition: transform 0.18s, border-color 0.18s, background 0.18s;
 }
 .card:hover { transform: translateY(-4px); border-color: var(--gold); background: rgba(255, 255, 255, 0.16); }
-.card-img { height: 180px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)); position: relative; }
-.card-img img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; position: relative; z-index: 1; }
-.card-img .img-fallback {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 3rem; opacity: 0.6;
-}
 .card-body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .card-body h3 { font-size: 1.08rem; line-height: 1.35; color: var(--heading); }
 .card-period { color: var(--accent); font-size: 0.82rem; font-weight: 600; }
@@ -295,17 +288,6 @@ img { max-width: 100%; }
   color: #e4edf9; font-size: 0.85rem;
   text-shadow: var(--text-shadow);
 }
-
-/* Lightbox (kept dark by design — it's a photo viewer overlay) */
-.lightbox {
-  position: fixed; inset: 0; z-index: 100;
-  background: rgba(10, 20, 36, 0.9);
-  display: flex; align-items: center; justify-content: center;
-  cursor: zoom-out;
-}
-.lightbox[hidden] { display: none; }
-.lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 8px; }
-.lightbox-close { position: absolute; top: 1rem; right: 1.4rem; font-size: 1.6rem; color: #fff; cursor: pointer; }
 
 /* Responsive */
 @media (max-width: 760px) {
